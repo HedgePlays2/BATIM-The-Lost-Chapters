@@ -45,7 +45,6 @@
 #powered a{color:#d8bd83}
 @media(max-width:700px){#controls{display:flex}#objective{font-size:14px}#topbar{top:10px;left:12px;right:12px}#stats{font-size:10px}#health{width:95px}#prompt{bottom:150px}}
 </style>
-<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <canvas id="game"></canvas><div id="vignette"></div>
@@ -67,7 +66,7 @@
  <div id="character">PLAYING AS HENRY STEIN · PRESS Q TO SWITCH CHARACTERS</div>
  <p style="font:10px Arial,sans-serif;color:#776d59;line-height:1.5">WASD to move · Mouse to look · E to interact · SHIFT to run · Q to switch character<br>Touch controls appear on mobile.</p>
 </div></div>
-<div id="powered"><a href="https://developer.puter.com" target="_blank" rel="noopener">Powered by Puter</a></div>
+<div id="powered">LOCAL SAVE · NO ACCOUNT REQUIRED</div>
 <script>
 (()=>{
 'use strict';
@@ -93,18 +92,10 @@ const map=[
 '################'
 ];
 const objects=[
- {x:5.5,y:2.5,type:'note',title:'A torn page',text:'The studio feels different now. The halls are quiet, but the pipes keep knocking from somewhere below.
-
-If anyone finds this, do not follow the music.' ,used:false},
+ {x:5.5,y:2.5,type:'note',title:'A torn page',text:'The studio feels different now. The halls are quiet, but the pipes keep knocking from somewhere below.\n\nIf anyone finds this, do not follow the music.' ,used:false},
  {x:12.5,y:3.5,type:'valve',used:false},
- {x:2.5,y:10.5,type:'note',title:'Joey’s reminder',text:'Keep the ink flowing. Keep the machines running. A studio is only as alive as the stories told inside it.
-
-— J.D.' ,used:false},
- {x:12.5,y:11.5,type:'note',title:'Unknown handwriting',text:'I saw him standing at the end of the hall.
-
-He was smiling.
-
-There was no face beneath it.' ,used:false},
+ {x:2.5,y:10.5,type:'note',title:'Joey’s reminder',text:'Keep the ink flowing. Keep the machines running. A studio is only as alive as the stories told inside it.\n\n— J.D.' ,used:false},
+ {x:12.5,y:11.5,type:'note',title:'Unknown handwriting',text:'I saw him standing at the end of the hall.\n\nHe was smiling.\n\nThere was no face beneath it.' ,used:false},
  {x:8.5,y:7.5,type:'exit',used:false}
 ];
 let valveOn=false,doorOpen=false,monsterDistance=0;
@@ -176,8 +167,8 @@ function begin(load=false){
  $('overlay').style.display='none';$('hud').style.display='block';playing=true;last=performance.now();say('HENRY','This place... it looks just like I remember. But something is wrong.');save();
 }
 $('start').onclick=()=>begin(false);$('continue').onclick=()=>begin(true);
-function save(){let data={player,valveOn,doorOpen,objects:objects.map(o=>o.used),inkDemon};try{localStorage.setItem('lostChaptersSave',JSON.stringify(data))}catch(e){}if(window.puter?.kv)puter.kv.set('lost-chapters-save',data).catch(()=>{})}
-async function loadSave(){let data=null;try{data=JSON.parse(localStorage.getItem('lostChaptersSave')||'null')}catch(e){}try{if(window.puter?.kv){let cloud=await puter.kv.get('lost-chapters-save');if(cloud)data=cloud}}catch(e){}if(data){player=data.player||player;valveOn=!!data.valveOn;doorOpen=!!data.doorOpen;(data.objects||[]).forEach((v,i)=>{if(objects[i])objects[i].used=!!v});if(data.inkDemon)inkDemon=data.inkDemon;$('pages').textContent='INK NOTES '+player.notes+' / 3';$('healthbar').style.width=player.health+'%'}}
+function save(){let data={player,valveOn,doorOpen,objects:objects.map(o=>o.used),inkDemon};try{localStorage.setItem('lostChaptersSave',JSON.stringify(data))}catch(e){toast('Save unavailable: browser storage is blocked.')}}
+function loadSave(){let data=null;try{data=JSON.parse(localStorage.getItem('lostChaptersSave')||'null')}catch(e){}if(data){player=data.player||player;valveOn=!!data.valveOn;doorOpen=!!data.doorOpen;(data.objects||[]).forEach((v,i)=>{if(objects[i])objects[i].used=!!v});if(data.inkDemon)inkDemon=data.inkDemon;$('pages').textContent='INK NOTES '+player.notes+' / 3';$('healthbar').style.width=player.health+'%'}}
 function setKey(k,v){keys[k]=v;if(v&&k==='e')interact();if(v&&k==='q'){player.character=1-player.character;toast(player.character===0?'Henry Stein':'Original character');save()}}
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape'){if(playing){playing=false;$('overlay').style.display='flex';$('hud').style.display='none';$('character').textContent='PAUSED';}return}setKey(k,true)});
 addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
