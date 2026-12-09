@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b0b">
+<title>Bendy and the Ink Machine: The Lost Chapters</title>
+<style>
+:root{--gold:#d7a84b;--ink:#090b0b;--paper:#e6d5a9;--muted:#a99b7b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050606;color:var(--paper);font-family:Georgia,'Times New Roman',serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#10100e}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000b 100%)}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #000}
+#chapter{font-size:12px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+#objective{margin-top:6px;font-size:17px;max-width: min(65vw,520px)}
+#stats{text-align:right;font:12px Arial,sans-serif;letter-spacing:1px;color:#e7d9b7}
+#health{margin-top:8px;width:130px;height:5px;background:#382b20;border:1px solid #9c7540}
+#health span{display:block;height:100%;width:100%;background:#c99a4a;transition:width .2s}
+#prompt{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);padding:8px 15px;background:#080808c9;border:1px solid #9d7841;color:#f0dfb7;font-size:14px;letter-spacing:1px;display:none;white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #e8d8b0;border-radius:50%;transform:translate(-50%,-50%);opacity:.75}
+#toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);padding:12px 20px;background:#080808df;border-bottom:2px solid var(--gold);font-size:18px;text-align:center;max-width:85vw;opacity:0;transition:opacity .3s}
+#controls{position:fixed;inset:auto 0 18px 0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none;font:14px Arial,sans-serif}
+.pad,.actions{display:grid;gap:7px;pointer-events:auto}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px)}.actions{grid-template-columns:repeat(2,58px);align-content:end}
+.touch{border:1px solid #d0b47788;background:#100f0dcc;color:#f3dfb4;border-radius:10px;font-size:17px;touch-action:none;user-select:none}
+.touch:active{background:#75512c}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#050606b8,#050606ed),radial-gradient(ellipse at 50% 45%,#40301d,#050606 70%);padding:24px}
+.panel{width:min(680px,100%);text-align:center;border:1px solid #9d784155;background:linear-gradient(145deg,#15130fef,#080909f5);padding:clamp(22px,5vw,48px);box-shadow:0 20px 80px #000}
+.logo{font-size:clamp(30px,6vw,54px);line-height:.98;color:#e7d5a8;text-shadow:3px 3px 0 #67451f,0 0 25px #b77d2b55;letter-spacing:1px}
+.kicker{margin:15px 0 24px;color:var(--gold);font:11px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase}
+.desc{max-width:500px;margin:0 auto 24px;color:#b9ad91;line-height:1.6;font-size:15px}
+.btn{display:block;width:min(310px,100%);margin:10px auto;padding:13px 18px;background:linear-gradient(#8a622d,#4d351c);border:1px solid #d0a45b;color:#fff0cf;font: bold 13px Arial,sans-serif;letter-spacing:2px;cursor:pointer}
+.btn.secondary{background:#171613;border-color:#75603d;color:#d9c69b}
+.btn:active{transform:translateY(1px)}
+#character{color:#c6b58e;font:12px Arial,sans-serif;letter-spacing:1px;margin:18px 0}
+#dialogue{position:fixed;bottom:0;left:0;right:0;padding:20px max(20px,7vw) 28px;background:linear-gradient(transparent,#080807 18%);display:none;pointer-events:none}
+#speaker{color:var(--gold);font:12px Arial,sans-serif;letter-spacing:3px;margin-bottom:8px}
+#words{font-size:clamp(17px,2.5vw,23px);line-height:1.4;color:#f1e4c6}
+#note{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;padding:20px}
+#note article{width:min(480px,100%);padding:30px;background:#d7c49a;color:#282016;box-shadow:0 10px 50px #000;transform:rotate(-1deg)}
+#note h2{margin:0 0 14px;font-size:25px}
+#note p{line-height:1.6;white-space:pre-line}
+#note button{border:0;background:#35281b;color:#f4e4c3;padding:10px 18px;cursor:pointer}
+#powered{position:fixed;bottom:7px;right:10px;font:10px Arial,sans-serif;opacity:.55}
+#powered a{color:#d8bd83}
+@media(max-width:700px){#controls{display:flex}#objective{font-size:14px}#topbar{top:10px;left:12px;right:12px}#stats{font-size:10px}#health{width:95px}#prompt{bottom:150px}}
+</style>
+<script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+<canvas id="game"></canvas><div id="vignette"></div>
+<div id="hud">
+ <div id="topbar"><div><div id="chapter">Chapter 1 · The Beginning</div><div id="objective">Find a way out of the studio.</div></div><div id="stats"><div id="who">HENRY STEIN</div><div id="health"><span id="healthbar"></span></div><div id="pages">INK NOTES 0 / 3</div></div></div>
+ <div id="crosshair"></div><div id="prompt"></div><div id="toast"></div>
+</div>
+<div id="controls">
+ <div class="pad"><span></span><button class="touch" data-key="w">▲</button><span></span><button class="touch" data-key="a">◀</button><button class="touch" data-key="s">▼</button><button class="touch" data-key="d">▶</button></div>
+ <div class="actions"><button class="touch" data-key="e">USE</button><button class="touch" data-key="shift">RUN</button></div>
+</div>
+<div id="dialogue"><div id="speaker">HENRY</div><div id="words"></div></div>
+<div id="note"><article><h2 id="noteTitle">A note</h2><p id="noteText"></p><button id="closeNote">CLOSE [E]</button></article></div>
+<div id="overlay"><div class="panel">
+ <div class="logo">BENDY AND THE<br>INK MACHINE</div><div class="kicker">THE LOST CHAPTERS</div>
+ <p class="desc">A lost story from the studio. Explore forgotten halls, uncover its secrets, and survive what the ink has become.</p>
+ <button class="btn" id="start">BEGIN CHAPTER 1</button>
+ <button class="btn secondary" id="continue">CONTINUE</button>
+ <div id="character">PLAYING AS HENRY STEIN · PRESS Q TO SWITCH CHARACTERS</div>
+ <p style="font:10px Arial,sans-serif;color:#776d59;line-height:1.5">WASD to move · Mouse to look · E to interact · SHIFT to run · Q to switch character<br>Touch controls appear on mobile.</p>
+</div></div>
+<div id="powered"><a href="https://developer.puter.com" target="_blank" rel="noopener">Powered by Puter</a></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,playing=false,paused=false,keys={},last=0,toastTimer=0,dialogTimer=0,dialogQueue=[];
+let player={x:2.5,y:2.5,a:0,health:100,character:0,notes:0};
+let inkDemon={x:10.5,y:7.5,active:false,alert:0};
+const map=[
+'################',
+'#......#.......#',
+'#......#.......#',
+'#......#.......#',
+'#......#.......#',
+'#..............#',
+'###.####.#######',
+'#..............#',
+'#..#...........#',
+'#..#...........#',
+'#..#.....#.....#',
+'#........#.....#',
+'#..............#',
+'################'
+];
+const objects=[
+ {x:5.5,y:2.5,type:'note',title:'A torn page',text:'The studio feels different now. The halls are quiet, but the pipes keep knocking from somewhere below.
+
+If anyone finds this, do not follow the music.' ,used:false},
+ {x:12.5,y:3.5,type:'valve',used:false},
+ {x:2.5,y:10.5,type:'note',title:'Joey’s reminder',text:'Keep the ink flowing. Keep the machines running. A studio is only as alive as the stories told inside it.
+
+— J.D.' ,used:false},
+ {x:12.5,y:11.5,type:'note',title:'Unknown handwriting',text:'I saw him standing at the end of the hall.
+
+He was smiling.
+
+There was no face beneath it.' ,used:false},
+ {x:8.5,y:7.5,type:'exit',used:false}
+];
+let valveOn=false,doorOpen=false,monsterDistance=0;
+function resize(){W=canvas.width=Math.floor(innerWidth*devicePixelRatio);H=canvas.height=Math.floor(innerHeight*devicePixelRatio);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(1,0,0,1,0,0)}
+addEventListener('resize',resize);resize();
+function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]==='#'||(mx===8&&my===7&&!doorOpen)}
+function cast(angle){let sin=Math.sin(angle),cos=Math.cos(angle);for(let d=0;d<18;d+=.025){let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y))return {d,x,y,side:Math.abs((x%1)-.5)>Math.abs((y%1)-.5)?0:1};}return {d:18,x:player.x+cos*18,y:player.y+sin*18,side:0}}
+function draw(){
+ const fov=Math.PI/2.9,cols=Math.max(180,Math.floor(W/3)),cw=W/cols;
+ let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#090a09');grad.addColorStop(.48,'#28231b');grad.addColorStop(.5,'#171510');grad.addColorStop(1,'#080909');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<cols;i++){let a=player.a-fov/2+(i/cols)*fov,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.08)*.82),y=(H-height)/2;
+ let shade=Math.max(18,120-dist*10);if(hit.side)shade*=.72;
+ ctx.fillStyle='rgb('+Math.floor(shade*1.02)+','+Math.floor(shade*.91)+','+Math.floor(shade*.72)+')';ctx.fillRect(i*cw,y,cw+1,height);
+ ctx.fillStyle='rgba(0,0,0,'+Math.min(.55,dist*.035)+')';ctx.fillRect(i*cw,y,cw+1,height);
+ if(height>35&&i%18===0){ctx.strokeStyle='rgba(8,7,5,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(i*cw,y);ctx.lineTo(i*cw,y+height);ctx.stroke()}
+ }
+ drawSprites(fov,cols,cw);
+ // subtle film grain
+ ctx.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<28;i++){let x=Math.random()*W,y=Math.random()*H;ctx.fillRect(x,y,1,1)}
+}
+function drawSprites(fov,cols,cw){
+ let sprites=objects.filter(o=>!o.used||o.type==='valve').map(o=>({...o,kind:o.type}));
+ if(inkDemon.active)sprites.push({...inkDemon,kind:'demon'});
+ sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+ for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>fov*.65||dist<.25)continue;
+ let x=(.5+ang/fov)*W,y=H/2,scale=Math.min(H*.8,H/(dist+.15)*.65);
+ if(s.kind==='demon'){
+   let width=scale*.52;ctx.save();ctx.translate(x,y);ctx.fillStyle='#050505';ctx.beginPath();ctx.ellipse(0,scale*.05,width*.45,scale*.52,0,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.moveTo(-width*.35,-scale*.3);ctx.lineTo(-width*.6,-scale*.72);ctx.lineTo(-width*.08,-scale*.48);ctx.lineTo(width*.05,-scale*.78);ctx.lineTo(width*.25,-scale*.35);ctx.fill();
+   ctx.fillStyle='#b88b35';ctx.fillRect(-width*.2,-scale*.2,width*.12,scale*.035);ctx.fillRect(width*.08,-scale*.2,width*.12,scale*.035);ctx.restore();
+ }else if(s.kind==='note'){
+   ctx.fillStyle='#d8c69b';ctx.fillRect(x-scale*.13,y-scale*.17,scale*.26,scale*.34);ctx.fillStyle='#55452c';ctx.fillRect(x-scale*.09,y-scale*.08,scale*.18,Math.max(2,scale*.018));ctx.fillRect(x-scale*.09,y-scale*.015,scale*.15,Math.max(2,scale*.018));
+ }else if(s.kind==='valve'){
+   ctx.strokeStyle=valveOn?'#b68a42':'#8c2920';ctx.lineWidth=Math.max(2,scale*.035);ctx.beginPath();ctx.arc(x,y,scale*.15,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x-scale*.2,y);ctx.lineTo(x+scale*.2,y);ctx.moveTo(x,y-scale*.2);ctx.lineTo(x,y+scale*.2);ctx.stroke();
+ }else if(s.kind==='exit'){
+   ctx.fillStyle='#17140e';ctx.fillRect(x-scale*.25,y-scale*.55,scale*.5,scale*1.1);ctx.strokeStyle='#b18a4b';ctx.lineWidth=3;ctx.strokeRect(x-scale*.25,y-scale*.55,scale*.5,scale*1.1);
+ }
+ }
+}
+function say(speaker,text){$('speaker').textContent=speaker;$('words').textContent=text;$('dialogue').style.display='block';clearTimeout(dialogTimer);dialogTimer=setTimeout(()=>$('dialogue').style.display='none',4200)}
+function toast(text){$('toast').textContent=text;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2600)}
+function interact(){
+ if($('note').style.display==='flex'){$('note').style.display='none';return}
+ let near=objects.filter(o=>!o.used||o.type==='valve').map(o=>({...o,d:Math.hypot(o.x-player.x,o.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
+ if(!near||near.d>1.35){toast('Nothing nearby to interact with.');return}
+ if(near.type==='note'){near.used=true;player.notes++;$('noteTitle').textContent=near.title;$('noteText').textContent=near.text;$('note').style.display='flex';$('pages').textContent='INK NOTES '+player.notes+' / 3';save();if(player.notes===2){inkDemon.active=true;toast('Something heard you...');say('UNKNOWN','...');}return}
+ if(near.type==='valve'){if(!valveOn){valveOn=true;toast('The pressure valve is turning...');say('HENRY','That should get the old door moving.');}else toast('The valve is already open.');return}
+ if(near.type==='exit'){if(!valveOn){toast('The door mechanism has no power. Find the valve.');return}doorOpen=true;toast('The studio door groans open.');say('HENRY','There has to be a way out of here.');return}
+}
+$('closeNote').onclick=()=>$('note').style.display='none';
+function update(dt){
+ if(!playing||paused||$('note').style.display==='flex')return;
+ let speed=(keys.shift?3.0:1.85)*(player.character===1?1.12:1),move=0,strafe=0;
+ if(keys.w||keys.arrowup)move+=speed*dt;if(keys.s||keys.arrowdown)move-=speed*dt;if(keys.a)strafe-=speed*dt;if(keys.d)strafe+=speed*dt;
+ let nx=player.x+Math.cos(player.a)*move+Math.cos(player.a+Math.PI/2)*strafe,ny=player.y+Math.sin(player.a)*move+Math.sin(player.a+Math.PI/2)*strafe;
+ if(!wall(nx,player.y))player.x=nx;if(!wall(player.x,ny))player.y=ny;
+ if(keys.arrowleft)player.a-=1.8*dt;if(keys.arrowright)player.a+=1.8*dt;
+ if(inkDemon.active){let dx=player.x-inkDemon.x,dy=player.y-inkDemon.y,d=Math.hypot(dx,dy);if(d>1.0){let v=(d<4?1.05:.52)*dt,nx=inkDemon.x+dx/d*v,ny=inkDemon.y+dy/d*v;if(!wall(nx,inkDemon.y))inkDemon.x=nx;if(!wall(inkDemon.x,ny))inkDemon.y=ny;}if(d<.72){player.health=Math.max(0,player.health-22*dt);$('healthbar').style.width=player.health+'%';if(player.health<=0)gameOver()}}
+ let nearest=objects.filter(o=>!o.used||o.type==='valve').map(o=>({...o,d:Math.hypot(o.x-player.x,o.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
+ if(nearest&&nearest.d<1.35){$('prompt').style.display='block';$('prompt').textContent=nearest.type==='note'?'[ E ] READ NOTE':nearest.type==='valve'?'[ E ] TURN VALVE':'[ E ] OPEN DOOR'}else $('prompt').style.display='none';
+ $('objective').textContent=!valveOn?'Find the pressure valve.':!doorOpen?'Open the studio exit.':'The way forward is open. Keep moving.';
+ $('who').textContent=player.character===0?'HENRY STEIN':'ORIGINAL CHARACTER';
+}
+function gameOver(){playing=false;$('overlay').style.display='flex';$('character').textContent='THE INK CLAIMED THIS RUN. TRY AGAIN.';$('start').textContent='TRY AGAIN';}
+function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);if(playing)draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function begin(load=false){
+ if(load)loadSave();else{player={x:2.5,y:2.5,a:0,health:100,character:0,notes:0};objects.forEach(o=>o.used=false);valveOn=false;doorOpen=false;inkDemon.active=false;inkDemon.x=10.5;inkDemon.y=7.5}
+ $('overlay').style.display='none';$('hud').style.display='block';playing=true;last=performance.now();say('HENRY','This place... it looks just like I remember. But something is wrong.');save();
+}
+$('start').onclick=()=>begin(false);$('continue').onclick=()=>begin(true);
+function save(){let data={player,valveOn,doorOpen,objects:objects.map(o=>o.used),inkDemon};try{localStorage.setItem('lostChaptersSave',JSON.stringify(data))}catch(e){}if(window.puter?.kv)puter.kv.set('lost-chapters-save',data).catch(()=>{})}
+async function loadSave(){let data=null;try{data=JSON.parse(localStorage.getItem('lostChaptersSave')||'null')}catch(e){}try{if(window.puter?.kv){let cloud=await puter.kv.get('lost-chapters-save');if(cloud)data=cloud}}catch(e){}if(data){player=data.player||player;valveOn=!!data.valveOn;doorOpen=!!data.doorOpen;(data.objects||[]).forEach((v,i)=>{if(objects[i])objects[i].used=!!v});if(data.inkDemon)inkDemon=data.inkDemon;$('pages').textContent='INK NOTES '+player.notes+' / 3';$('healthbar').style.width=player.health+'%'}}
+function setKey(k,v){keys[k]=v;if(v&&k==='e')interact();if(v&&k==='q'){player.character=1-player.character;toast(player.character===0?'Henry Stein':'Original character');save()}}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape'){if(playing){playing=false;$('overlay').style.display='flex';$('hud').style.display='none';$('character').textContent='PAUSED';}return}setKey(k,true)});
+addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
+canvas.addEventListener('click',()=>{if(playing&&innerWidth>700)canvas.requestPointerLock?.()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&playing)player.a+=e.movementX*.0022});
+document.querySelectorAll('.touch').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});
+$('continue').style.display=localStorage.getItem('lostChaptersSave')?'block':'none';
+})();
+</script>
+</body></html>
