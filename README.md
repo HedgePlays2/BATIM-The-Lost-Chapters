@@ -1,19 +1,22 @@
 # Bendy and the Ink Machine: The Lost Chapters
 
-A chapter-based BATIM fangame blending classic cartoon horror with BATDR-style detail. Play as Henry and an original character, solve puzzles, fight or flee enemies, and survive the Ink Demon.
+A chapter-based BATIM fangame prototype blending classic cartoon horror with BATDR-style atmosphere. Explore the animation studio, uncover its secrets, and survive what the ink has become.
 
 ## Play
 
-The game is built as a browser experience. Enable GitHub Pages for this repository (Settings → Pages → Deploy from a branch → `main` / root) to publish it.
+Enable GitHub Pages for this repository (Settings → Pages → Deploy from a branch → `main` / root).
+
+The current Chapter 1 prototype uses a real-time **Three.js 3D scene** with a first-person camera. The 3D engine is loaded from jsDelivr, so an internet connection is required when playing.
 
 ## Current build
 
-- Chapter 1 prototype: explore the studio, find three notes, activate the pressure valve, and open the exit.
-- First-person raycast-style renderer with mouse look.
+- Real 3D room geometry, first-person camera, lighting, fog, and 3D studio props.
+- Studio work bays, desks, shelves, posters, pipes, projector, ink puddles, and a Bendy cutout.
+- Find three notes, activate the pressure valve, and open the studio exit.
+- Ink Demon pursuit and health.
 - Henry / original-character switching (`Q`).
-- Ink Demon threat, health, stealth/run movement, and interaction prompts.
-- Keyboard and on-screen touch controls.
-- Local save plus optional Puter cloud save when signed in.
+- Keyboard, mouse-look, and on-screen touch controls; drag the screen to look on touch devices.
+- Local browser saves with LocalStorage. No Puter, account, or cloud-save dependency.
 
 ## Controls
 
@@ -24,4 +27,6 @@ The game is built as a browser experience. Enable GitHub Pages for this reposito
 - `Q`: switch character
 - `Esc`: pause
 
-Puter.js powers optional cloud saving. [Powered by Puter](https://developer.puter.com).
+## Performance
+
+The scene is intentionally low-poly and uses lightweight lighting without real-time shadow maps, to keep the browser build more manageable on Chromebooks.
