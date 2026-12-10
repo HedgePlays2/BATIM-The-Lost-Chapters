@@ -3,201 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090b0b">
+<meta name="theme-color" content="#100d09">
 <title>Bendy and the Ink Machine: The Lost Chapters</title>
 <style>
-:root{--gold:#d7a84b;--ink:#090b0b;--paper:#e6d5a9;--muted:#a99b7b}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050606;color:var(--paper);font-family:Georgia,'Times New Roman',serif}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#10100e}
-#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000b 100%)}
+:root{--gold:#d5a64d;--paper:#ead9b2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090807;color:var(--paper);font-family:Georgia,serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#0009 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
-#topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #000}
-#chapter{font-size:12px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
-#objective{margin-top:6px;font-size:17px;max-width: min(65vw,520px)}
-#stats{text-align:right;font:12px Arial,sans-serif;letter-spacing:1px;color:#e7d9b7}
-#health{margin-top:8px;width:130px;height:5px;background:#382b20;border:1px solid #9c7540}
-#health span{display:block;height:100%;width:100%;background:#c99a4a;transition:width .2s}
-#prompt{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);padding:8px 15px;background:#080808c9;border:1px solid #9d7841;color:#f0dfb7;font-size:14px;letter-spacing:1px;display:none;white-space:nowrap}
-#crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #e8d8b0;border-radius:50%;transform:translate(-50%,-50%);opacity:.75}
-#toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);padding:12px 20px;background:#080808df;border-bottom:2px solid var(--gold);font-size:18px;text-align:center;max-width:85vw;opacity:0;transition:opacity .3s}
-#controls{position:fixed;inset:auto 0 18px 0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none;font:14px Arial,sans-serif}
+#topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;text-shadow:0 2px 5px #000}
+#chapter{font:11px Arial,sans-serif;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+#objective{margin-top:7px;font-size:17px;max-width: min(65vw,520px)}
+#stats{text-align:right;font:11px Arial,sans-serif;letter-spacing:1px}
+#health{margin-top:8px;width:130px;height:6px;background:#382b20;border:1px solid #9c7540}
+#health span{display:block;height:100%;width:100%;background:#c99a4a}
+#pages{margin-top:7px}
+#crosshair{position:absolute;left:50%;top:50%;width:9px;height:9px;border:1px solid #ead9b2;border-radius:50%;transform:translate(-50%,-50%);opacity:.8}
+#prompt{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);padding:9px 15px;background:#080808d9;border:1px solid #9d7841;font:12px Arial,sans-serif;letter-spacing:1px;display:none;white-space:nowrap}
+#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);padding:12px 20px;background:#080808e8;border-bottom:2px solid var(--gold);font-size:17px;text-align:center;max-width:85vw;opacity:0;transition:opacity .25s}
+#controls{position:fixed;inset:auto 0 16px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none;font:13px Arial,sans-serif}
 .pad,.actions{display:grid;gap:7px;pointer-events:auto}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px)}.actions{grid-template-columns:repeat(2,58px);align-content:end}
-.touch{border:1px solid #d0b47788;background:#100f0dcc;color:#f3dfb4;border-radius:10px;font-size:17px;touch-action:none;user-select:none}
-.touch:active{background:#75512c}
-#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#050606b8,#050606ed),radial-gradient(ellipse at 50% 45%,#40301d,#050606 70%);padding:24px}
+.touch{border:1px solid #d0b47788;background:#100f0dcc;color:#f3dfb4;border-radius:10px;font-size:16px;touch-action:none;user-select:none}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#050606b8,#050606ed),radial-gradient(ellipse at 50% 45%,#40301d,#050606 70%);padding:22px}
 .panel{width:min(680px,100%);text-align:center;border:1px solid #9d784155;background:linear-gradient(145deg,#15130fef,#080909f5);padding:clamp(22px,5vw,48px);box-shadow:0 20px 80px #000}
 .logo{font-size:clamp(30px,6vw,54px);line-height:.98;color:#e7d5a8;text-shadow:3px 3px 0 #67451f,0 0 25px #b77d2b55;letter-spacing:1px}
-.kicker{margin:15px 0 24px;color:var(--gold);font:11px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase}
+.kicker{margin:15px 0 24px;color:var(--gold);font:11px Arial,sans-serif;letter-spacing:4px}
 .desc{max-width:500px;margin:0 auto 24px;color:#b9ad91;line-height:1.6;font-size:15px}
-.btn{display:block;width:min(310px,100%);margin:10px auto;padding:13px 18px;background:linear-gradient(#8a622d,#4d351c);border:1px solid #d0a45b;color:#fff0cf;font: bold 13px Arial,sans-serif;letter-spacing:2px;cursor:pointer}
+.btn{display:block;width:min(310px,100%);margin:10px auto;padding:13px 18px;background:linear-gradient(#8a622d,#4d351c);border:1px solid #d0a45b;color:#fff0cf;font:bold 13px Arial,sans-serif;letter-spacing:2px;cursor:pointer}
 .btn.secondary{background:#171613;border-color:#75603d;color:#d9c69b}
-.btn:active{transform:translateY(1px)}
-#character{color:#c6b58e;font:12px Arial,sans-serif;letter-spacing:1px;margin:18px 0}
-#dialogue{position:fixed;bottom:0;left:0;right:0;padding:20px max(20px,7vw) 28px;background:linear-gradient(transparent,#080807 18%);display:none;pointer-events:none}
-#speaker{color:var(--gold);font:12px Arial,sans-serif;letter-spacing:3px;margin-bottom:8px}
-#words{font-size:clamp(17px,2.5vw,23px);line-height:1.4;color:#f1e4c6}
+#character{color:#c6b58e;font:11px Arial,sans-serif;letter-spacing:1px;margin:18px 0}
 #note{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;padding:20px}
 #note article{width:min(480px,100%);padding:30px;background:#d7c49a;color:#282016;box-shadow:0 10px 50px #000;transform:rotate(-1deg)}
-#note h2{margin:0 0 14px;font-size:25px}
-#note p{line-height:1.6;white-space:pre-line}
+#note h2{margin:0 0 14px;font-size:25px}#note p{line-height:1.6;white-space:pre-line}
 #note button{border:0;background:#35281b;color:#f4e4c3;padding:10px 18px;cursor:pointer}
+#dialogue{position:fixed;bottom:0;left:0;right:0;padding:24px max(20px,7vw) 28px;background:linear-gradient(transparent,#080807 18%);display:none;pointer-events:none}
+#speaker{color:var(--gold);font:11px Arial,sans-serif;letter-spacing:3px;margin-bottom:8px}#words{font-size:clamp(17px,2.5vw,23px);line-height:1.4}
 #powered{position:fixed;bottom:7px;right:10px;font:10px Arial,sans-serif;opacity:.55}
-#powered a{color:#d8bd83}
-@media(max-width:700px){#controls{display:flex}#objective{font-size:14px}#topbar{top:10px;left:12px;right:12px}#stats{font-size:10px}#health{width:95px}#prompt{bottom:150px}}
+@media(max-width:700px){#controls{display:flex}#objective{font-size:14px}#topbar{top:10px;left:12px;right:12px}#health{width:95px}#prompt{bottom:150px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas><div id="vignette"></div>
-<div id="hud">
- <div id="topbar"><div><div id="chapter">Chapter 1 · The Beginning</div><div id="objective">Find a way out of the studio.</div></div><div id="stats"><div id="who">HENRY STEIN</div><div id="health"><span id="healthbar"></span></div><div id="pages">INK NOTES 0 / 3</div></div></div>
- <div id="crosshair"></div><div id="prompt"></div><div id="toast"></div>
-</div>
-<div id="controls">
- <div class="pad"><span></span><button class="touch" data-key="w">▲</button><span></span><button class="touch" data-key="a">◀</button><button class="touch" data-key="s">▼</button><button class="touch" data-key="d">▶</button></div>
- <div class="actions"><button class="touch" data-key="e">USE</button><button class="touch" data-key="shift">RUN</button></div>
-</div>
+<div id="hud"><div id="topbar"><div><div id="chapter">CHAPTER 1 · THE BEGINNING</div><div id="objective">Explore the abandoned animation studio.</div></div><div id="stats"><div id="who">HENRY STEIN</div><div id="health"><span id="healthbar"></span></div><div id="pages">INK NOTES 0 / 3</div></div></div><div id="crosshair"></div><div id="prompt"></div><div id="toast"></div></div>
+<div id="controls"><div class="pad"><span></span><button class="touch" data-key="w">▲</button><span></span><button class="touch" data-key="a">◀</button><button class="touch" data-key="s">▼</button><button class="touch" data-key="d">▶</button></div><div class="actions"><button class="touch" data-key="e">USE</button><button class="touch" data-key="shift">RUN</button></div></div>
 <div id="dialogue"><div id="speaker">HENRY</div><div id="words"></div></div>
-<div id="note"><article><h2 id="noteTitle">A note</h2><p id="noteText"></p><button id="closeNote">CLOSE [E]</button></article></div>
-<div id="overlay"><div class="panel">
- <div class="logo">BENDY AND THE<br>INK MACHINE</div><div class="kicker">THE LOST CHAPTERS</div>
- <p class="desc">A lost story from the studio. Explore forgotten halls, uncover its secrets, and survive what the ink has become.</p>
- <button class="btn" id="start">BEGIN CHAPTER 1</button>
- <button class="btn secondary" id="continue">CONTINUE</button>
- <div id="character">PLAYING AS HENRY STEIN · PRESS Q TO SWITCH CHARACTERS</div>
- <p style="font:10px Arial,sans-serif;color:#776d59;line-height:1.5">WASD to move · Mouse to look · E to interact · SHIFT to run · Q to switch character<br>Touch controls appear on mobile.</p>
-</div></div>
+<div id="note"><article><h2 id="noteTitle"></h2><p id="noteText"></p><button id="closeNote">CLOSE [E]</button></article></div>
+<div id="overlay"><div class="panel"><div class="logo">BENDY AND THE<br>INK MACHINE</div><div class="kicker">THE LOST CHAPTERS</div><p class="desc">A lost story from the studio. Explore forgotten rooms, uncover its secrets, and survive what the ink has become.</p><button class="btn" id="start" disabled>LOADING 3D STUDIO…</button><button class="btn secondary" id="continue" style="display:none">CONTINUE</button><div id="character">PLAYING AS HENRY STEIN · PRESS Q TO SWITCH CHARACTERS</div><p style="font:10px Arial,sans-serif;color:#776d59;line-height:1.5">WASD move · Mouse look · E interact · SHIFT run · Q switch character · ESC pause<br>On touchscreens: drag to look and use the on-screen controls.</p></div></div>
 <div id="powered">LOCAL SAVE · NO ACCOUNT REQUIRED</div>
-<script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
 'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=0,H=0,playing=false,paused=false,keys={},last=0,toastTimer=0,dialogTimer=0,dialogQueue=[];
-let player={x:3.5,y:3.5,a:0,health:100,character:0,notes:0};
-let inkDemon={x:10.5,y:7.5,active:false,alert:0};
-const map=[
-'################',
-'#......#.......#',
-'#......#.......#',
-'#......#.......#',
-'#......#.......#',
-'#..............#',
-'###.####.#######',
-'#..............#',
-'#..#...........#',
-'#..#...........#',
-'#..#.....#.....#',
-'#........#.....#',
-'#..............#',
-'################'
-];
-const decor=[
- {x:2.5,y:4.5,kind:'poster',label:'BENDY'},
- {x:5.5,y:4.5,kind:'desk'},
- {x:10.5,y:2.5,kind:'pipe'},
- {x:11.5,y:8.5,kind:'cutout'},
- {x:4.5,y:11.5,kind:'projector'},
- {x:13.5,y:6.5,kind:'poster',label:'DREW'}
-];
-const objects=[
- {x:5.5,y:2.5,type:'note',title:'A torn page',text:'The studio feels different now. The halls are quiet, but the pipes keep knocking from somewhere below.\n\nIf anyone finds this, do not follow the music.' ,used:false},
- {x:12.5,y:3.5,type:'valve',used:false},
- {x:2.5,y:10.5,type:'note',title:'Joey’s reminder',text:'Keep the ink flowing. Keep the machines running. A studio is only as alive as the stories told inside it.\n\n— J.D.' ,used:false},
- {x:12.5,y:11.5,type:'note',title:'Unknown handwriting',text:'I saw him standing at the end of the hall.\n\nHe was smiling.\n\nThere was no face beneath it.' ,used:false},
- {x:8.5,y:7.5,type:'exit',used:false}
-];
-let valveOn=false,doorOpen=false,monsterDistance=0;
-function resize(){W=canvas.width=Math.floor(innerWidth*devicePixelRatio);H=canvas.height=Math.floor(innerHeight*devicePixelRatio);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(1,0,0,1,0,0)}
-addEventListener('resize',resize);resize();
-function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]==='#'||(mx===8&&my===7&&!doorOpen)}
-function cast(angle){let sin=Math.sin(angle),cos=Math.cos(angle);for(let d=0;d<18;d+=.025){let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y))return {d,x,y,side:Math.abs((x%1)-.5)>Math.abs((y%1)-.5)?0:1};}return {d:18,x:player.x+cos*18,y:player.y+sin*18,side:0}}
-function draw(){
- const fov=Math.PI/2.9,cols=Math.max(180,Math.floor(W/3)),cw=W/cols;
- let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#17120d');grad.addColorStop(.43,'#49351f');grad.addColorStop(.49,'#21170f');grad.addColorStop(.5,'#3b2918');grad.addColorStop(1,'#100c08');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- let horizon=H*.49;ctx.save();ctx.strokeStyle='rgba(193,139,67,.18)';ctx.lineWidth=Math.max(1,devicePixelRatio);for(let n=1;n<=13;n++){let yy=horizon+(H-horizon)*Math.pow(n/13,1.75);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke()}for(let n=-9;n<=9;n++){ctx.beginPath();ctx.moveTo(W/2+n*W*.035,horizon);ctx.lineTo(W/2+n*W*.19,H);ctx.stroke()}ctx.restore();
- let glow=ctx.createRadialGradient(W*.5,H*.38,2,W*.5,H*.38,W*.58);glow.addColorStop(0,'rgba(225,166,82,.13)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
- for(let i=0;i<cols;i++){let a=player.a-fov/2+(i/cols)*fov,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.08)*.82),y=(H-height)/2;
- let shade=Math.max(18,120-dist*10);if(hit.side)shade*=.72;
- ctx.fillStyle='rgb('+Math.floor(shade*1.12)+','+Math.floor(shade*.91)+','+Math.floor(shade*.66)+')';ctx.fillRect(i*cw,y,cw+1,height);
- let panelY=y+height*.70;ctx.fillStyle='rgba(38,23,13,.72)';ctx.fillRect(i*cw,panelY,cw+1,height*.30);ctx.fillStyle='rgba(205,159,91,.34)';ctx.fillRect(i*cw,panelY,cw+1,Math.max(2,H*.003));
- if(height>45&&i%Math.max(5,Math.floor(18/devicePixelRatio))===0){ctx.fillStyle='rgba(28,17,10,.24)';ctx.fillRect(i*cw,y,cw+1,height*.68)}
- if(height>80&&i%Math.max(10,Math.floor(34/devicePixelRatio))===0){ctx.fillStyle='rgba(231,190,117,.16)';ctx.fillRect(i*cw,y+height*.12,cw+1,Math.max(2,height*.012))}
- ctx.fillStyle='rgba(0,0,0,'+Math.min(.62,dist*.038)+')';ctx.fillRect(i*cw,y,cw+1,height);
- }
- drawSprites(fov,cols,cw);
- // subtle film grain
- ctx.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<28;i++){let x=Math.random()*W,y=Math.random()*H;ctx.fillRect(x,y,1,1)}
+const canvas=$('game');
+let renderer,scene,camera,clock,playing=false,paused=false,keys={},yaw=0,pitch=0,toastTimer,dialogTimer,moveSpeed=3.0;
+let player={x:0,y:1.65,z:6.5,health:100,character:0,notes:0};
+let valveOn=false,doorOpen=false,monsterActive=false,monsterHealthTimer=0;
+const colliders=[],interactables=[],decorMeshes=[];
+const raycaster=new THREE.Raycaster();
+let doorPivot,monster,monsterGroup;
+const mat=(color,roughness=0.86,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const M={wall:mat(0x695037),trim:mat(0x302016),floor:mat(0x4a3321),gold:mat(0xa87a39,0.6),cream:mat(0xd9c69a),ink:mat(0x090909),metal:mat(0x51483a,0.55,0.45),paper:mat(0xe4d2a5),red:mat(0x6d2118)};
+function box(parent,name,x,y,z,w,h,d,material,collide=false){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.name=name;mesh.position.set(x,y,z);parent.add(mesh);if(collide)colliders.push({x,z,w,d});return mesh}
+function cylinder(parent,name,x,y,z,r1,r2,h,material,segments=12){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);mesh.name=name;mesh.position.set(x,y,z);parent.add(mesh);return mesh}
+function plane(parent,name,x,y,z,w,h,material,rotationY=0){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);mesh.name=name;mesh.position.set(x,y,z);mesh.rotation.y=rotationY;parent.add(mesh);return mesh}
+function addLight(x,y,z,color,intensity,distance){const l=new THREE.PointLight(color,intensity,distance,2);l.position.set(x,y,z);scene.add(l);return l}
+function addWall(x,z,w,d,h=4.4){box(scene,'wall',x,h/2,z,w,h,d,M.wall,true);box(scene,'wall-trim',x,h-.12,z,w,.18,d+.04,M.trim);box(scene,'wainscot',x,.65,z,w,1.3,d+.04,M.trim)}
+function addPoster(x,z,rotation,title){const g=new THREE.Group();g.position.set(x,2.65,z);g.rotation.y=rotation;scene.add(g);box(g,'poster-frame',0,0,0,1.35,1.75,.09,M.trim);const paper=box(g,'poster-paper',0,0,.055,1.19,1.58,.035,M.paper);const ink=mat(0x21170f);cylinder(g,'poster-head',0,.12,.09,.29,.29,.025,ink,20);box(g,'poster-body',0,-.38,.09,.55,.46,.035,ink);box(g,'poster-caption',0,-.66,.1,.62,.035,.025,M.red);if(title==='BENDY'){const horn1=box(g,'horn',-.23,.48,.08,.13,.36,.08,ink);horn1.rotation.z=-.35;const horn2=box(g,'horn',.23,.48,.08,.13,.36,.08,ink);horn2.rotation.z=.35;}}
+function makeDesk(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,'desk-top',0,1.08,0,2.4,.18,1.1,mat(0x4b2e19),true);for(const xx of [-.95,.95])for(const zz of [-.38,.38])box(g,'desk-leg',xx,.52,zz,.13,1,.13,M.trim);box(g,'paper-stack',-.35,1.2,-.1,.65,.05,.45,M.paper);box(g,'inkwell',.55,1.23,.1,.22,.22,.22,M.ink);cylinder(g,'lamp-base',.85,1.22,-.25,.2,.2,.07,M.gold);const arm=cylinder(g,'lamp-arm',.85,1.55,-.25,.035,.035,.6,M.metal);arm.rotation.x=.4;addLight(x,2.5,z,0xffbd62,.6,5)}
+function makePipe(x,z,length,axis='z'){const g=new THREE.Group();g.position.set(x,3.45,z);scene.add(g);const p=cylinder(g,'pipe',0,0,0,.13,.13,length,M.metal,10);if(axis==='x')p.rotation.z=Math.PI/2;for(let i=-1;i<=1;i++){const ring=cylinder(g,'pipe-ring',0,0,i*length*.38,.19,.19,.09,M.gold,10);if(axis==='x')ring.rotation.z=Math.PI/2}}
+function makeCutout(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const black=mat(0x080808);cylinder(g,'cutout-head',0,2.25,0,.48,.48,.2,black,18);const body=cylinder(g,'cutout-body',0,1.25,0,.48,.35,1.5,black,12);const ear1=box(g,'cutout-ear',-.36,2.68,0,.18,.65,.15,black);ear1.rotation.z=-.25;const ear2=box(g,'cutout-ear',.36,2.68,0,.18,.65,.15,black);ear2.rotation.z=.25;box(g,'cutout-eye',-.18,2.32,.12,.12,.06,.04,M.cream);box(g,'cutout-eye',.18,2.32,.12,.12,.06,.04,M.cream);for(const x2 of [-.24,.24]){const leg=box(g,'cutout-leg',x2,.48,0,.2,.8,.22,black);leg.rotation.z=x2*.35} }
+function makeProjector(x,z){const g=new THREE.Group();g.position.set(x,1.5,z);scene.add(g);box(g,'projector-body',0,0,0,1.1,.65,.7,M.metal);for(const dx of [-.42,.42]){const reel=cylinder(g,'projector-reel',dx,.48,0,.31,.31,.14,M.trim,20);reel.rotation.x=Math.PI/2;const hub=cylinder(g,'reel-hub',dx,.48,.09,.09,.09,.03,M.gold,12);hub.rotation.x=Math.PI/2}const lens=cylinder(g,'projector-lens',0,.02,.42,.2,.2,.22,M.gold,16);lens.rotation.x=Math.PI/2;addLight(x,2,z+1,0xffd38a,.45,4)}
+function makeInkPuddle(x,z,s=1){const puddle=new THREE.Mesh(new THREE.CircleGeometry(s,20),new THREE.MeshBasicMaterial({color:0x050505}));puddle.rotation.x=-Math.PI/2;puddle.position.set(x,.025,z);puddle.scale.set(1,.55,1);scene.add(puddle)}
+function setup(){
+ renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x17110b);scene.fog=new THREE.FogExp2(0x17110b,.026);
+ camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,70);camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';scene.add(camera);
+ scene.add(new THREE.HemisphereLight(0xc7a77b,0x21150d,1.05));const key=new THREE.DirectionalLight(0xffd39a,.7);key.position.set(-5,9,5);scene.add(key);
+ const floor= new THREE.Mesh(new THREE.PlaneGeometry(26,22),M.floor);floor.rotation.x=-Math.PI/2;floor.position.y=0;scene.add(floor);
+ const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(26,22),mat(0x211a13));ceiling.rotation.x=Math.PI/2;ceiling.position.y=4.4;scene.add(ceiling);
+ // Perimeter with a proper doorway on the east wall.
+ addWall(0,-10.5,24,.5);addWall(0,10.5,24,.5);addWall(-12,0,.5,21);addWall(12,-5, .5,11);addWall(12,5.5,.5,10);addWall(12,.0,.5,2.4,4.4);
+ // Studio partitions create separate work bays without turning the level into a maze.
+ addWall(-4,-4.5, .28,6.5,3.6);addWall(3,4.5,.28,6.5,3.6);addWall(7,-5.2,5,.25,3.6);
+ // Wall trim and floorboard seams.
+ for(let x=-11.5;x<12;x+=1.4){const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,20),mat(0x24180f));seam.position.set(x,.012,0);scene.add(seam)}
+ // Desk area, animation bays, storage and studio dressing.
+ makeDesk(-7,-6.7);makeDesk(-7,-2.4);makeDesk(0,-7.4);makeDesk(5,6.6);
+ for(let i=0;i<4;i++){const shelf=box(scene,'supply-shelf',9,1.15,-7.8+i*.85,1.2,2.3,.45,M.trim,true);for(let j=0;j<3;j++)box(scene,'supply-box',9, .45+j*.68,-7.8+i*.85,.82,.48,.34,j%2?M.gold:M.wall)}
+ makePipe(-10,-5,8);makePipe(1,-8,8,'x');makePipe(8,4,7);makeProjector(-2,7.2);makeCutout(7,-1.5);addPoster(-11.72,-6.2,Math.PI/2,'BENDY');addPoster(-11.72,1.2,Math.PI/2,'DREW');addPoster(4.5,-10.22,0,'BENDY');
+ for(const [x,z] of [[-7,-8],[-1,-8],[6,-7],[8,2],[-8,5]]){const fixture=box(scene,'ceiling-light',x,4.22,z,1.4,.12,.42,M.gold);addLight(x,3.9,z,0xffc36b,1.25,8)}
+ makeInkPuddle(-3,2,1.8);makeInkPuddle(4,-1,1.3);makeInkPuddle(9,7,1.1);
+ // Exit door with hinge pivot: a real 3D door, not a flat icon.
+ doorPivot=new THREE.Group();doorPivot.position.set(11.72,0,-.05);scene.add(doorPivot);box(doorPivot,'exit-door',-.04,2.05,0,.16,4.1,2.25,mat(0x382719),true);box(doorPivot,'door-panel',-.13,2.05,0,.05,3.65,1.85,mat(0x624327));for(let y of [.65,1.25,1.85,2.45,3.05])box(doorPivot,'door-plank',-.1,y,0,.06,.035,1.75,M.gold);cylinder(doorPivot,'door-handle',-.2,1.8,.78,.08,.08,.12,M.gold,10);
+ // Interactable props: notes, pressure valve and exit trigger.
+ createNote('note1',-8,1.25,-1.5,'A TORN PAGE','The studio feels different now. The halls are quiet, but the pipes keep knocking from somewhere below.\n\nIf anyone finds this, do not follow the music.');
+ createNote('note2',-1,1.25,8.5,'JOEY’S REMINDER','Keep the ink flowing. Keep the machines running. A studio is only as alive as the stories told inside it.\n\n— J.D.');
+ createNote('note3',8,1.25,8.2,'UNKNOWN HANDWRITING','I saw him standing at the end of the hall.\n\nHe was smiling.\n\nThere was no face beneath it.');
+ createValve(8,1.35,-3.8);createExitTrigger();
+ createMonster();
 }
-function drawSprites(fov,cols,cw){
- let sprites=decor.map(o=>({...o})).concat(objects.filter(o=>!o.used||o.type==='valve').map(o=>({...o,kind:o.type})));
- if(inkDemon.active)sprites.push({...inkDemon,kind:'demon'});
- sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
- for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>fov*.65||dist<.25)continue;
- let x=(.5+ang/fov)*W,y=H/2,scale=Math.min(H*.8,H/(dist+.15)*.65);
- if(s.kind==='demon'){
-   let width=scale*.52;ctx.save();ctx.translate(x,y);ctx.fillStyle='#050505';ctx.beginPath();ctx.ellipse(0,scale*.05,width*.45,scale*.52,0,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.moveTo(-width*.35,-scale*.3);ctx.lineTo(-width*.6,-scale*.72);ctx.lineTo(-width*.08,-scale*.48);ctx.lineTo(width*.05,-scale*.78);ctx.lineTo(width*.25,-scale*.35);ctx.fill();
-   ctx.fillStyle='#b88b35';ctx.fillRect(-width*.2,-scale*.2,width*.12,scale*.035);ctx.fillRect(width*.08,-scale*.2,width*.12,scale*.035);ctx.restore();
- }else if(s.kind==='poster'){
-   let w=scale*.36,h=scale*.48;ctx.fillStyle='#3b2817';ctx.fillRect(x-w*.58,y-h*.58,w*1.16,h*1.16);ctx.fillStyle='#d8c69b';ctx.fillRect(x-w*.5,y-h*.5,w,h);ctx.fillStyle='#24180f';ctx.font='bold '+Math.max(8,scale*.11)+'px Georgia';ctx.textAlign='center';ctx.fillText(s.label||'STUDIO',x,y-h*.18);ctx.beginPath();ctx.arc(x,y+h*.1,w*.19,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d4a34f';ctx.fillRect(x-w*.25,y+h*.34,w*.5,Math.max(2,scale*.025));
- }else if(s.kind==='desk'){
-   let w=scale*.58,h=scale*.22;ctx.fillStyle='#26170e';ctx.fillRect(x-w/2,y+h*.1,w,h*.35);ctx.fillStyle='#6a4322';ctx.fillRect(x-w/2,y-h*.12,w,h*.22);ctx.fillRect(x-w*.42,y+h*.42,w*.1,h*.75);ctx.fillRect(x+w*.32,y+h*.42,w*.1,h*.75);ctx.fillStyle='#d8c69b';ctx.fillRect(x-w*.18,y-h*.08,w*.25,h*.09);
- }else if(s.kind==='pipe'){
-   ctx.strokeStyle='#80603a';ctx.lineWidth=Math.max(3,scale*.09);ctx.beginPath();ctx.moveTo(x-scale*.22,y-scale*.55);ctx.lineTo(x-scale*.22,y+scale*.5);ctx.lineTo(x+scale*.2,y+scale*.5);ctx.stroke();ctx.strokeStyle='#c0914c';ctx.lineWidth=Math.max(1,scale*.025);ctx.beginPath();ctx.moveTo(x-scale*.27,y-scale*.5);ctx.lineTo(x-scale*.27,y+scale*.45);ctx.stroke();
- }else if(s.kind==='cutout'){
-   let w=scale*.34;ctx.fillStyle='#17110c';ctx.beginPath();ctx.ellipse(x,y-scale*.12,w*.45,scale*.32,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x-w*.4,y-scale*.27);ctx.lineTo(x-w*.48,y-scale*.62);ctx.lineTo(x-w*.08,y-scale*.4);ctx.lineTo(x+w*.08,y-scale*.66);ctx.lineTo(x+w*.42,y-scale*.3);ctx.fill();ctx.fillStyle='#e0c99b';ctx.fillRect(x-w*.19,y-scale*.18,w*.1,scale*.045);ctx.fillRect(x+w*.08,y-scale*.18,w*.1,scale*.045);ctx.fillStyle='#8d271d';ctx.fillRect(x-w*.11,y+scale*.02,w*.22,scale*.045);
- }else if(s.kind==='projector'){
-   ctx.fillStyle='#25221b';ctx.fillRect(x-scale*.24,y-scale*.16,scale*.48,scale*.3);ctx.fillStyle='#9c7844';ctx.beginPath();ctx.arc(x,y-scale*.22,scale*.17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e4d1a0';ctx.beginPath();ctx.arc(x,y-scale*.22,scale*.09,0,Math.PI*2);ctx.fill();
- }else if(s.kind==='note'){
-   ctx.fillStyle='#d8c69b';ctx.fillRect(x-scale*.13,y-scale*.17,scale*.26,scale*.34);ctx.fillStyle='#55452c';ctx.fillRect(x-scale*.09,y-scale*.08,scale*.18,Math.max(2,scale*.018));ctx.fillRect(x-scale*.09,y-scale*.015,scale*.15,Math.max(2,scale*.018));
- }else if(s.kind==='valve'){
-   ctx.strokeStyle=valveOn?'#b68a42':'#8c2920';ctx.lineWidth=Math.max(2,scale*.035);ctx.beginPath();ctx.arc(x,y,scale*.15,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x-scale*.2,y);ctx.lineTo(x+scale*.2,y);ctx.moveTo(x,y-scale*.2);ctx.lineTo(x,y+scale*.2);ctx.stroke();
- }else if(s.kind==='exit'){
-   ctx.fillStyle='#17140e';ctx.fillRect(x-scale*.25,y-scale*.55,scale*.5,scale*1.1);ctx.strokeStyle='#b18a4b';ctx.lineWidth=3;ctx.strokeRect(x-scale*.25,y-scale*.55,scale*.5,scale*1.1);
- }
- }
+function createNote(id,x,y,z,title,text){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);box(g,id,x*0,y*0,z*0,.72,.9,.09,M.paper);box(g,'note-line',0,.18,.055,.48,.025,.018,M.trim);box(g,'note-line',0,.04,.055,.42,.025,.018,M.trim);box(g,'note-line',-.04,-.1,.055,.34,.025,.018,M.trim);interactables.push({id,type:'note',mesh:g,title,text,used:false,position:new THREE.Vector3(x,y,z)});}
+function createValve(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);cylinder(g,'valve-pipe',0,-.4,0,.12,.12,.8,M.metal,12);const wheel=new THREE.Mesh(new THREE.TorusGeometry(.42,.075,8,20),M.red);wheel.name='valve-wheel';wheel.position.y=.1;g.add(wheel);cylinder(g,'valve-hub',0,.1,0,.13,.13,.16,M.gold,12);const spoke=new THREE.Mesh(new THREE.BoxGeometry(.78,.07,.07),M.gold);spoke.name='valve-spoke';spoke.position.y=.1;g.add(spoke);interactables.push({id:'valve',type:'valve',mesh:g,position:new THREE.Vector3(x,y,z),used:false});}
+function createExitTrigger(){const g=new THREE.Group();g.position.set(10.4,1.3,-.05);scene.add(g);const marker=box(g,'exit-interact',0,0,0,.6,2.2,1.5,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));interactables.push({id:'exit',type:'exit',mesh:g,position:new THREE.Vector3(10.4,1.3,-.05)});}
+function createMonster(){monsterGroup=new THREE.Group();monsterGroup.position.set(-9,0,-8);scene.add(monsterGroup);const black=mat(0x050505);cylinder(monsterGroup,'ink-demon-head',0,2.65,0,.55,.55,.85,black,16);cylinder(monsterGroup,'ink-demon-body',0,1.45,0,.58,.38,1.5,black,12);for(const side of [-1,1]){const horn=box(monsterGroup,'demon-horn',side*.34,3.25,0,.18,.8,.2,black);horn.rotation.z=-side*.3;const arm=box(monsterGroup,'demon-arm',side*.67,1.65,0,.22,1.25,.24,black);arm.rotation.z=side*.22;const leg=box(monsterGroup,'demon-leg',side*.24,.48,0,.24,.9,.25,black);leg.rotation.z=-side*.08;const eye=box(monsterGroup,'demon-eye',side*.2,2.75,.42,.13,.055,.04,M.gold);eye.material.emissive=new THREE.Color(0x6b420d);eye.material.emissiveIntensity=1.5}monster=monsterGroup;monster.visible=false;}
+function toast(text){$('toast').textContent=text;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2500)}
+function say(who,text){$('speaker').textContent=who;$('words').textContent=text;$('dialogue').style.display='block';clearTimeout(dialogTimer);dialogTimer=setTimeout(()=>$('dialogue').style.display='none',4200)}
+function save(){try{localStorage.setItem('lostChaptersSave',JSON.stringify({player:{...player,x:camera.position.x,z:camera.position.z},valveOn,doorOpen,notes:interactables.filter(o=>o.type==='note').map(o=>o.used),monsterActive}))}catch(e){toast('Browser storage is unavailable; progress cannot be saved.')}}
+function load(){try{const d=JSON.parse(localStorage.getItem('lostChaptersSave')||'null');if(!d)return false;Object.assign(player,d.player||{});camera.position.set(player.x,1.65,player.z);valveOn=!!d.valveOn;doorOpen=!!d.doorOpen;monsterActive=!!d.monsterActive;const notes=interactables.filter(o=>o.type==='note');(d.notes||[]).forEach((v,i)=>notes[i].used=!!v);player.notes=notes.filter(o=>o.used).length;monster.visible=monsterActive;doorPivot.rotation.y=doorOpen?-Math.PI/2:0;$('pages').textContent='INK NOTES '+player.notes+' / 3';$('healthbar').style.width=player.health+'%';return true}catch(e){return false}}
+function begin(fromSave=false){if(fromSave&&!load()){toast('No save found. Starting a new game.');reset()}else if(!fromSave)reset();$('overlay').style.display='none';$('hud').style.display='block';playing=true;paused=false;clock.start();if(innerWidth>700)canvas.requestPointerLock?.();say('HENRY','This place... it looks just like I remember. But something is wrong.');save()}
+function reset(){player={x:0,y:1.65,z:6.5,health:100,character:0,notes:0};camera.position.set(0,1.65,6.5);yaw=Math.PI;pitch=0;valveOn=false;doorOpen=false;monsterActive=false;monster.visible=false;monster.position.set(-9,0,-8);doorPivot.rotation.y=0;interactables.forEach(o=>o.used=false);$('pages').textContent='INK NOTES 0 / 3';$('healthbar').style.width='100%'}
+function openNote(o){o.used=true;player.notes++;$('noteTitle').textContent=o.title;$('noteText').textContent=o.text;$('note').style.display='flex';$('pages').textContent='INK NOTES '+player.notes+' / 3';if(player.notes===2){monsterActive=true;monster.visible=true;toast('Something heard you in the studio…');say('UNKNOWN','...');}save()}
+function interact(){if($('note').style.display==='flex'){$('note').style.display='none';return}raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(interactables.map(o=>o.mesh),true);let found=null;for(const hit of hits){found=interactables.find(o=>o.mesh===hit.object||o.mesh===hit.object.parent||o.mesh.getObjectById(hit.object.id));if(found)break}if(!found){toast('Look directly at something you can use.');return}if(found.type==='note'){if(!found.used)openNote(found);else toast('You have already read this note.');}else if(found.type==='valve'){if(!valveOn){valveOn=true;found.mesh.rotation.z=Math.PI/2;toast('The pressure valve is turning…');say('HENRY','That should get the old door moving.');save()}else toast('The valve is already open.')}else if(found.type==='exit'){if(!valveOn){toast('The door mechanism has no power. Find the pressure valve.');return}doorOpen=true;doorPivot.rotation.y=-Math.PI/2;toast('The studio exit creaks open.');say('HENRY','There has to be a way out of here.');save()}}
+function collides(x,z){const r=.32;if(x< -11.45||x>11.45||z< -9.95||z>9.95)return true;return colliders.some(c=>Math.abs(x-c.x)<c.w/2+r&&Math.abs(z-c.z)<c.d/2+r)}
+function update(dt){if(!playing||paused||$('note').style.display==='flex')return;const speed=(keys.shift?4.7:3.0)*(player.character===1?1.12:1);let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d?1:0)-(keys.a?1:0);const len=Math.hypot(forward,side)||1;forward/=len;side/=len;const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;let nx=camera.position.x+dx,nz=camera.position.z+dz;if(!collides(nx,camera.position.z))camera.position.x=nx;if(!collides(camera.position.x,nz))camera.position.z=nz;camera.rotation.set(pitch,yaw,0,'YXZ');player.x=camera.position.x;player.z=camera.position.z;
+ if(keys.arrowleft)yaw+=1.7*dt;if(keys.arrowright)yaw-=1.7*dt;
+ if(monsterActive&&monster.visible){const mx=camera.position.x-monster.position.x,mz=camera.position.z-monster.position.z,dist=Math.hypot(mx,mz);if(dist>.95){const v=(dist<5?1.55:.72)*dt;const tx=monster.position.x+mx/dist*v,tz=monster.position.z+mz/dist*v;if(!collides(tx,monster.position.z))monster.position.x=tx;if(!collides(monster.position.x,tz))monster.position.z=tz}if(dist<1.05){player.health=Math.max(0,player.health-24*dt);$('healthbar').style.width=player.health+'%';if(player.health<=0){playing=false;document.exitPointerLock?.();$('overlay').style.display='flex';$('hud').style.display='none';$('character').textContent='THE INK CLAIMED THIS RUN. TRY AGAIN.';$('start').textContent='TRY AGAIN'}}}
+ let nearest=null,nearestD=2.7;for(const o of interactables){const d=camera.position.distanceTo(o.position);if(d<nearestD){nearest=o;nearestD=d}}
+ if(nearest){$('prompt').style.display='block';$('prompt').textContent=nearest.type==='note'?(nearest.used?'NOTE ALREADY READ':'[ E ] READ NOTE'):nearest.type==='valve'?'[ E ] TURN PRESSURE VALVE':'[ E ] OPEN EXIT'}else $('prompt').style.display='none';
+ $('objective').textContent=!valveOn?'Find the pressure valve.':!doorOpen?'Power the exit and open the studio door.':'The exit is open. Move through it.';$('who').textContent=player.character===0?'HENRY STEIN':'ORIGINAL CHARACTER';
 }
-function say(speaker,text){$('speaker').textContent=speaker;$('words').textContent=text;$('dialogue').style.display='block';clearTimeout(dialogTimer);dialogTimer=setTimeout(()=>$('dialogue').style.display='none',4200)}
-function toast(text){$('toast').textContent=text;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2600)}
-function interact(){
- if($('note').style.display==='flex'){$('note').style.display='none';return}
- let near=objects.filter(o=>!o.used||o.type==='valve').map(o=>({...o,d:Math.hypot(o.x-player.x,o.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
- if(!near||near.d>1.35){toast('Nothing nearby to interact with.');return}
- if(near.type==='note'){near.used=true;player.notes++;$('noteTitle').textContent=near.title;$('noteText').textContent=near.text;$('note').style.display='flex';$('pages').textContent='INK NOTES '+player.notes+' / 3';save();if(player.notes===2){inkDemon.active=true;toast('Something heard you...');say('UNKNOWN','...');}return}
- if(near.type==='valve'){if(!valveOn){valveOn=true;toast('The pressure valve is turning...');say('HENRY','That should get the old door moving.');}else toast('The valve is already open.');return}
- if(near.type==='exit'){if(!valveOn){toast('The door mechanism has no power. Find the valve.');return}doorOpen=true;toast('The studio door groans open.');say('HENRY','There has to be a way out of here.');return}
-}
-$('closeNote').onclick=()=>$('note').style.display='none';
-function update(dt){
- if(!playing||paused||$('note').style.display==='flex')return;
- let speed=(keys.shift?3.0:1.85)*(player.character===1?1.12:1),move=0,strafe=0;
- if(keys.w||keys.arrowup)move+=speed*dt;if(keys.s||keys.arrowdown)move-=speed*dt;if(keys.a)strafe-=speed*dt;if(keys.d)strafe+=speed*dt;
- let nx=player.x+Math.cos(player.a)*move+Math.cos(player.a+Math.PI/2)*strafe,ny=player.y+Math.sin(player.a)*move+Math.sin(player.a+Math.PI/2)*strafe;
- if(!wall(nx,player.y))player.x=nx;if(!wall(player.x,ny))player.y=ny;
- if(keys.arrowleft)player.a-=1.8*dt;if(keys.arrowright)player.a+=1.8*dt;
- if(inkDemon.active){let dx=player.x-inkDemon.x,dy=player.y-inkDemon.y,d=Math.hypot(dx,dy);if(d>1.0){let v=(d<4?1.05:.52)*dt,nx=inkDemon.x+dx/d*v,ny=inkDemon.y+dy/d*v;if(!wall(nx,inkDemon.y))inkDemon.x=nx;if(!wall(inkDemon.x,ny))inkDemon.y=ny;}if(d<.72){player.health=Math.max(0,player.health-22*dt);$('healthbar').style.width=player.health+'%';if(player.health<=0)gameOver()}}
- let nearest=objects.filter(o=>!o.used||o.type==='valve').map(o=>({...o,d:Math.hypot(o.x-player.x,o.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
- if(nearest&&nearest.d<1.35){$('prompt').style.display='block';$('prompt').textContent=nearest.type==='note'?'[ E ] READ NOTE':nearest.type==='valve'?'[ E ] TURN VALVE':'[ E ] OPEN DOOR'}else $('prompt').style.display='none';
- $('objective').textContent=!valveOn?'Find the pressure valve.':!doorOpen?'Open the studio exit.':'The way forward is open. Keep moving.';
- $('who').textContent=player.character===0?'HENRY STEIN':'ORIGINAL CHARACTER';
-}
-function gameOver(){playing=false;$('overlay').style.display='flex';$('character').textContent='THE INK CLAIMED THIS RUN. TRY AGAIN.';$('start').textContent='TRY AGAIN';}
-function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);if(playing)draw();requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-function begin(load=false){
- if(load)loadSave();else{player={x:2.5,y:2.5,a:0,health:100,character:0,notes:0};objects.forEach(o=>o.used=false);valveOn=false;doorOpen=false;inkDemon.active=false;inkDemon.x=10.5;inkDemon.y=7.5}
- $('overlay').style.display='none';$('hud').style.display='block';playing=true;last=performance.now();say('HENRY','This place... it looks just like I remember. But something is wrong.');save();
-}
-$('start').onclick=()=>begin(false);$('continue').onclick=()=>begin(true);
-function save(){let data={player,valveOn,doorOpen,objects:objects.map(o=>o.used),inkDemon};try{localStorage.setItem('lostChaptersSave',JSON.stringify(data))}catch(e){toast('Save unavailable: browser storage is blocked.')}}
-function loadSave(){let data=null;try{data=JSON.parse(localStorage.getItem('lostChaptersSave')||'null')}catch(e){}if(data){player=data.player||player;valveOn=!!data.valveOn;doorOpen=!!data.doorOpen;(data.objects||[]).forEach((v,i)=>{if(objects[i])objects[i].used=!!v});if(data.inkDemon)inkDemon=data.inkDemon;$('pages').textContent='INK NOTES '+player.notes+' / 3';$('healthbar').style.width=player.health+'%'}}
-function setKey(k,v){keys[k]=v;if(v&&k==='e')interact();if(v&&k==='q'){player.character=1-player.character;toast(player.character===0?'Henry Stein':'Original character');save()}}
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape'){if(playing){playing=false;$('overlay').style.display='flex';$('hud').style.display='none';$('character').textContent='PAUSED';}return}setKey(k,true)});
-addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
+addEventListener('resize',resize);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape'&&playing){playing=false;paused=true;document.exitPointerLock?.();$('overlay').style.display='flex';$('hud').style.display='none';$('character').textContent='PAUSED · YOUR LOCAL SAVE IS SAFE';$('start').textContent='RESUME';return}keys[k]=true;if(k==='e')interact();if(k==='q'&&playing){player.character=1-player.character;toast(player.character===0?'Henry Stein':'Original character');save()}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('click',()=>{if(playing&&innerWidth>700)canvas.requestPointerLock?.()});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&playing)player.a+=e.movementX*.0022});
-document.querySelectorAll('.touch').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});
-$('continue').style.display=localStorage.getItem('lostChaptersSave')?'block':'none';
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&playing){yaw-=e.movementX*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.0022));camera.rotation.set(pitch,yaw,0,'YXZ')}});
+let dragging=false,lastTouch=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&playing){dragging=true;lastTouch={x:e.clientX,y:e.clientY}}});canvas.addEventListener('pointermove',e=>{if(dragging&&lastTouch){yaw-=(e.clientX-lastTouch.x)*.006;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-lastTouch.y)*.006));lastTouch={x:e.clientX,y:e.clientY};camera.rotation.set(pitch,yaw,0,'YXZ')}});canvas.addEventListener('pointerup',()=>{dragging=false;lastTouch=null});canvas.addEventListener('pointercancel',()=>{dragging=false;lastTouch=null});
+document.querySelectorAll('.touch').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();keys[k]=false;if(k==='e')interact()}))});
+$('closeNote').onclick=()=>$('note').style.display='none';$('start').onclick=()=>{if(paused){paused=false;playing=true;$('overlay').style.display='none';$('hud').style.display='block';if(innerWidth>700)canvas.requestPointerLock?.();$('start').textContent='BEGIN CHAPTER 1'}else begin(false)};$('continue').onclick=()=>begin(true);
+try{setup();clock=new THREE.Clock();$('start').disabled=false;$('start').textContent='BEGIN CHAPTER 1';$('continue').style.display=localStorage.getItem('lostChaptersSave')?'block':'none';animate()}catch(err){console.error(err);$('start').textContent='3D ENGINE FAILED TO LOAD';$('character').textContent='Check your internet connection and reload. The 3D engine loads from jsDelivr.'}
 })();
 </script>
 </body></html>
