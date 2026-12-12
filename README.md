@@ -10,10 +10,11 @@ The current Chapter 1 prototype uses a real-time **Three.js 3D scene** with a fi
 
 ## Current build
 
-- Real 3D room geometry, first-person camera, lighting, fog, and 3D studio props.
-- Studio work bays, desks, shelves, posters, pipes, projector, ink puddles, and a Bendy cutout.
+- Real 3D room geometry, first-person camera, lighting, fog, and studio props.
+- Animation desks, shelves, posters, pipes, projector, Bendy cutout, ink puddles, and ceiling fixtures.
+- Animated projector reels, subtle lamp flicker, and moving ink puddle surfaces.
 - Find three notes, activate the pressure valve, and open the studio exit.
-- Ink Demon pursuit and health.
+- Ink Demon search / chase / attack behavior, animated limbs, health, and damage feedback.
 - Henry / original-character switching (`Q`).
 - Keyboard, mouse-look, and on-screen touch controls; drag the screen to look on touch devices.
 - Local browser saves with LocalStorage. No Puter, account, or cloud-save dependency.
